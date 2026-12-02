@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Minhas Finanças · Kaluf &amp; Gomes</title>
+<meta name="theme-color" content="#041D33">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--navy:#041D33;--navy2:#123457;--gold:#C9A24B;--gold2:#E8D3A0;--bg:#F6F4EF;--card:#fff;--txt:#1D2433;--muted:#6B7280;--line:#E7E2D6;--ok:#2F7D5B;--bad:#B4443A;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);font-size:15px;line-height:1.4;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+.demo{background:var(--gold2);color:var(--navy);font-size:12px;text-align:center;padding:6px 10px}
+header{background:var(--navy);color:#fff;padding:16px 18px 18px;padding-top:calc(16px + env(safe-area-inset-top))}
+header .top{display:flex;justify-content:space-between;align-items:center}
+header .ola{font-size:13px;opacity:.75}
+header h1{font-size:20px;font-weight:600;margin-top:2px}
+header .sair{background:none;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:5px 10px;font-size:12px;cursor:pointer}
+main{padding:16px 14px 100px;max-width:640px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.card h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.msg{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border:none}
+.msg .aspas{color:var(--gold);font-size:28px;line-height:1;font-family:Georgia,serif}
+.msg p{font-size:16px;margin:2px 0 8px}
+.msg small{color:var(--gold2);font-size:12px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:none}
+.row .info{flex:1;min-width:0;cursor:pointer}
+.row .t{font-weight:500;overflow:hidden;text-overflow:ellipsis}
+.row .s{font-size:12.5px;color:var(--muted)}
+.row .v{font-weight:600;white-space:nowrap}
+.done .t{text-decoration:line-through;color:var(--muted)}
+.chk{width:26px;height:26px;border-radius:50%;border:2px solid var(--gold);background:#fff;flex:none;cursor:pointer;display:grid;place-items:center;font-size:14px;color:#fff}
+.chk.on{background:var(--ok);border-color:var(--ok)}
+.tag{font-size:11px;border-radius:6px;padding:2px 6px;font-weight:600}
+.tag.atraso{background:#F7E1DE;color:var(--bad)}
+.tag.fixa{background:#E9EDF5;color:var(--navy2)}
+.tag.ok{background:#DFF0E7;color:var(--ok)}
+.vazio{color:var(--muted);font-size:13.5px;padding:6px 0}
+.resumo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.resumo div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.resumo small{display:block;font-size:11.5px;color:var(--muted)}
+.resumo b{font-size:15px}
+.big{font-size:26px;font-weight:700;color:var(--navy)}
+.bar{height:10px;background:#EEE9DC;border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#B88A2E);border-radius:99px}
+.meta{padding:12px 0;border-top:1px solid var(--line)}
+.meta:first-of-type{border-top:none;padding-top:0}
+.meta .cab{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.meta .cab b{font-size:15.5px}
+.meta .pct{font-weight:700;color:var(--gold)}
+.meta .s{font-size:12.5px;color:var(--muted)}
+.dica{font-size:12.5px;background:#FBF6EA;border-radius:8px;padding:6px 9px;margin-top:6px;color:#6b5420}
+.mesnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.mesnav b{font-size:17px;color:var(--navy);text-transform:capitalize}
+.mesnav button,.seg button{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 12px;cursor:pointer}
+.seg{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.seg button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.dia{font-size:12.5px;font-weight:700;color:var(--navy2);text-transform:capitalize;margin:14px 2px 6px}
+.btn{background:var(--navy);color:#fff;border:none;border-radius:10px;padding:11px 16px;font-weight:600;cursor:pointer}
+.btn.gold{background:var(--gold);color:var(--navy)}
+.btn.lin{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.btn.bad{background:#fff;color:var(--bad);border:1px solid #EBC8C3}
+.btn.sm{padding:6px 10px;font-size:13px;font-weight:500}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.fab{position:fixed;right:18px;bottom:calc(82px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;background:var(--gold);color:var(--navy);border:none;font-size:30px;box-shadow:0 6px 18px rgba(27,42,74,.3);cursor:pointer}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav button{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);padding:4px 8px;cursor:pointer;flex:1}
+nav button svg{width:23px;height:23px}
+nav button.on{color:var(--navy);font-weight:600}
+nav button.on svg{color:var(--gold)}
+.login{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px;background:var(--navy)}
+.login .box{background:#fff;border-radius:18px;padding:26px 22px;width:100%;max-width:360px}
+.login img{width:76px;height:76px;border-radius:18px;display:block;margin:0 auto 12px}
+.login h2{text-align:center;color:var(--navy);font-size:21px}
+.login p.sub{text-align:center;color:var(--muted);font-size:13px;margin-bottom:18px}
+label{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 4px;font-weight:600}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#fff;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+textarea{min-height:90px;resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.erro{color:var(--bad);font-size:13px;margin-top:8px;min-height:18px}
+.full{width:100%;margin-top:16px}
+.ov{position:fixed;inset:0;background:rgba(20,28,48,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.modal{background:#fff;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.modal h2{font-size:18px;color:var(--navy);margin-bottom:6px}
+.modal .acoes{display:flex;gap:8px;margin-top:18px}
+.modal .acoes .btn{flex:1}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:8px 14px;border-radius:99px;font-size:13px;z-index:60;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.toast.bad{background:var(--bad)}
+.priv{font-size:12px;color:var(--muted);text-align:center;margin:6px 10px 14px}
+.pessoa{padding:12px 0;border-top:1px solid var(--line)}
+.pessoa:first-of-type{border-top:none;padding-top:0}
+.pessoa .nm{display:flex;justify-content:space-between;align-items:baseline}
+.pessoa .nm b{color:var(--navy)}
+.pessoa .s{font-size:12px;color:var(--muted)}
+.mini{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:6px}
+.mini span:first-child{flex:0 0 38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini .bar{flex:1;margin:0;height:8px}
+.mini b{width:40px;text-align:right;color:var(--gold)}
+.credenciais{background:#FBF6EA;border-radius:10px;padding:12px;font-size:14px;white-space:pre-wrap;margin-top:10px}
+.carreg{text-align:center;color:var(--muted);padding:40px 0}
+@media(min-width:700px){.ov{align-items:center}.modal{border-radius:18px}}
+</style>
+</head>
+<body>
+<div id="app"><div class="carreg">Carregando…</div></div>
+<script>
+// ====== CONFIGURAÇÃO ======
+// Cole aqui a URL /exec da implantação do Apps Script.
+// Deixe vazio para abrir em MODO DEMONSTRAÇÃO (dados só neste aparelho).
+const API_URL = 'https://script.google.com/macros/s/AKfycbwSCQa3gbQgOoeuyGj0tvd6J8emQ1faxboPTJG52FcYYYSburm2HOofvbhQF-8UcYyF/exec';
+const APP_LINK = location.href.split('?')[0].split('#')[0];
+
+// ====== MODO DEMONSTRAÇÃO (simula o servidor neste aparelho) ======
+const MOCK = (function () {
+  const CHAVE = 'kg_fin_demo_v1';
+  let db = null, cache = {};
+  function carregar() {
+    try { db = JSON.parse(localStorage.getItem(CHAVE)); } catch (e) { db = null; }
+    if (!db) { db = {}; Object.keys(ABAS).forEach(k => db[k] = []); semear(); }
+  }
+  function gravar() { try { localStorage.setItem(CHAVE, JSON.stringify(db)); } catch (e) {} }
+  function ler_(n) { return db[n].map((o, i) => Object.assign({ _linha: i }, o)); }
+  function inserir_(n, o) { const c = Object.assign({}, o); delete c._linha; db[n].push(c); gravar(); }
+  function atualizar_(n, o) { const c = Object.assign({}, o); delete c._linha; db[n][o._linha] = c; gravar(); }
+  function excluirLinha_(n, l) { db[n].splice(l, 1); gravar(); }
+  function comLock_(fn) { return fn(); }
+  function cacheGet_(k) { return cache[k]; }
+  function cachePut_(k, v) { cache[k] = v; }
+  function cacheDel_(k) { delete cache[k]; }
+  function novoId_() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-6); }
+  function hoje_() { return hojeLocal(); }
+  function hash_(s, salt) { return 'demo:' + salt + ':' + s; }
+
+  // ===== NÚCLEO — regras do app (iguais no servidor e no modo demonstração) =====
+const ABAS = {
+  Usuarios:  ['id', 'nome', 'login', 'salt', 'hash', 'perfil', 'ativo', 'trocarSenha', 'criadoEm'],
+  Sessoes:   ['token', 'userId', 'expira'],
+  Mensagens: ['id', 'texto', 'data', 'criadoEm'],
+  agenda:    ['id', 'userId', 'data', 'hora', 'titulo', 'obs', 'feito'],
+  fixas:     ['id', 'userId', 'descricao', 'valor', 'dia', 'ativa'],
+  pagFixas:  ['id', 'userId', 'contaId', 'mes', 'pagoEm'],
+  contas:    ['id', 'userId', 'descricao', 'valor', 'vencimento', 'pago', 'pagoEm'],
+  metas:     ['id', 'userId', 'nome', 'valorAlvo', 'prazo', 'concluida'],
+  reserva:   ['id', 'userId', 'data', 'tipo', 'valor', 'metaId', 'obs']
+};
+const TABELAS_USUARIO = ['agenda', 'fixas', 'pagFixas', 'contas', 'metas', 'reserva'];
+const DIAS_SESSAO = 30;
+
+function rotear_(r) {
+  const acao = r.acao;
+  if (acao === 'login') return login_(r.login, r.senha);
+  const u = sessao_(r.token);
+  switch (acao) {
+    case 'sair': return comLock_(() => excluirOnde_('Sessoes', s => s.token === r.token));
+    case 'trocarSenha': return comLock_(() => trocarSenha_(u, r.atual, r.nova));
+    case 'dados': return dadosUsuario_(u);
+    case 'salvar': return comLock_(() => salvar_(u, r.tabela, r.itens));
+    case 'excluir': return comLock_(() => excluir_(u, r.tabela, r.id));
+  }
+  if (u.perfil !== 'admin') throw new Error('Acesso restrito à mentora.');
+  switch (acao) {
+    case 'adminUsuarios': return ler_('Usuarios').map(x => ({ id: x.id, nome: x.nome, login: x.login, perfil: x.perfil, ativo: x.ativo === '1', criadoEm: x.criadoEm }));
+    case 'adminCriarUsuario': return comLock_(() => adminCriarUsuario_(r.nome, r.login));
+    case 'adminResetSenha': return comLock_(() => adminResetSenha_(r.id));
+    case 'adminAtivo': return comLock_(() => adminAtivo_(r.id, r.ativo, u));
+    case 'adminPainel': return adminPainel_();
+    case 'adminMensagens': return ler_('Mensagens').map(limpar_).sort((a, b) => (b.data + b.criadoEm).localeCompare(a.data + a.criadoEm));
+    case 'adminSalvarMensagem': return comLock_(() => adminSalvarMensagem_(r));
+    case 'adminExcluirMensagem': return comLock_(() => excluirOnde_('Mensagens', m => m.id === r.id));
+  }
+  throw new Error('Ação desconhecida: ' + acao);
+}
+
+// ---------- acesso ----------
+function login_(login, senha) {
+  login = String(login || '').trim().toLowerCase();
+  const chave = 'falhas_' + login;
+  const falhas = Number(cacheGet_(chave) || 0);
+  if (falhas >= 5) throw new Error('Muitas tentativas. Aguarde 15 minutos e tente de novo.');
+  const u = ler_('Usuarios').find(x => x.login === login);
+  if (!u || u.ativo !== '1' || hash_(String(senha || ''), u.salt) !== u.hash) {
+    cachePut_(chave, String(falhas + 1), 900);
+    throw new Error('Login ou senha incorretos.');
+  }
+  cacheDel_(chave);
+  const token = novoId_() + novoId_();
+  comLock_(() => {
+    excluirOnde_('Sessoes', s => Number(s.expira) < Date.now());
+    inserir_('Sessoes', { token: token, userId: u.id, expira: String(Date.now() + DIAS_SESSAO * 864e5) });
+  });
+  return { token: token, usuario: publico_(u) };
+}
+
+function sessao_(token) {
+  const s = token ? ler_('Sessoes').find(x => x.token === token) : null;
+  if (!s || Number(s.expira) < Date.now()) throw new Error('SESSAO_EXPIRADA');
+  const u = ler_('Usuarios').find(x => x.id === s.userId);
+  if (!u || u.ativo !== '1') throw new Error('SESSAO_EXPIRADA');
+  return u;
+}
+
+function publico_(u) {
+  return { id: u.id, nome: u.nome, login: u.login, perfil: u.perfil, trocarSenha: u.trocarSenha === '1' };
+}
+
+function trocarSenha_(u, atual, nova) {
+  const atualU = ler_('Usuarios').find(x => x.id === u.id);
+  if (hash_(String(atual || ''), atualU.salt) !== atualU.hash) throw new Error('Senha atual incorreta.');
+  nova = String(nova || '');
+  if (nova.length < 6) throw new Error('A nova senha precisa ter pelo menos 6 caracteres.');
+  atualU.salt = novoId_();
+  atualU.hash = hash_(nova, atualU.salt);
+  atualU.trocarSenha = '';
+  atualizar_('Usuarios', atualU);
+  return publico_(atualU);
+}
+
+function criarUsuario_(nome, login, perfil, senha) {
+  login = String(login || '').trim().toLowerCase();
+  if (!/^[a-z0-9._]{3,30}$/.test(login)) throw new Error('Login inválido: use de 3 a 30 letras minúsculas, números, ponto ou _ (sem espaço e sem acento).');
+  if (!String(nome || '').trim()) throw new Error('Informe o nome.');
+  if (ler_('Usuarios').some(x => x.login === login)) throw new Error('Já existe alguém com esse login.');
+  const salt = novoId_();
+  const u = { id: novoId_(), nome: String(nome).trim().slice(0, 80), login: login, salt: salt, hash: hash_(senha, salt),
+    perfil: perfil, ativo: '1', trocarSenha: '1', criadoEm: hoje_() };
+  inserir_('Usuarios', u);
+  return u;
+}
+
+function senhaTemp_() {
+  let s = '';
+  for (let i = 0; i < 6; i++) s += Math.floor(Math.random() * 10);
+  return s;
+}
+
+// ---------- dados da pessoa (sempre filtrados pelo dono) ----------
+function dadosUsuario_(u) {
+  const out = { usuario: publico_(u), mensagem: mensagemAtual_() };
+  TABELAS_USUARIO.forEach(t => { out[t] = ler_(t).filter(x => x.userId === u.id).map(limpar_); });
+  return out;
+}
+
+const CAMPOS_EDITAVEIS = {
+  agenda: ['data', 'hora', 'titulo', 'obs', 'feito'],
+  fixas: ['descricao', 'valor', 'dia', 'ativa'],
+  pagFixas: ['contaId', 'mes', 'pagoEm'],
+  contas: ['descricao', 'valor', 'vencimento', 'pago', 'pagoEm'],
+  metas: ['nome', 'valorAlvo', 'prazo', 'concluida'],
+  reserva: ['data', 'tipo', 'valor', 'metaId', 'obs']
+};
+
+function salvar_(u, tabela, itens) {
+  if (TABELAS_USUARIO.indexOf(tabela) < 0) throw new Error('Tabela inválida.');
+  if (!Array.isArray(itens)) itens = [itens];
+  if (itens.length > 60) throw new Error('Muitos itens de uma vez.');
+  const campos = CAMPOS_EDITAVEIS[tabela];
+  const existentes = ler_(tabela);
+  return itens.map(it => {
+    if (it.id) {
+      const atual = existentes.find(x => x.id === it.id);
+      if (!atual || atual.userId !== u.id) throw new Error('Registro não encontrado.');
+      campos.forEach(c => { if (c in it) atual[c] = texto_(it[c]); });
+      atualizar_(tabela, atual);
+      return limpar_(atual);
+    }
+    const novo = { id: novoId_(), userId: u.id };
+    campos.forEach(c => { novo[c] = texto_(it[c]); });
+    inserir_(tabela, novo);
+    return limpar_(novo);
+  });
+}
+
+function excluir_(u, tabela, id) {
+  if (TABELAS_USUARIO.indexOf(tabela) < 0) throw new Error('Tabela inválida.');
+  const n = excluirOnde_(tabela, x => x.id === id && x.userId === u.id);
+  if (!n) throw new Error('Registro não encontrado.');
+  if (tabela === 'fixas') excluirOnde_('pagFixas', x => x.contaId === id && x.userId === u.id);
+  return true;
+}
+
+// ---------- mentora ----------
+function adminCriarUsuario_(nome, login) {
+  const senha = senhaTemp_();
+  const u = criarUsuario_(nome, login, 'usuario', senha);
+  return { nome: u.nome, login: u.login, senha: senha };
+}
+
+function adminResetSenha_(id) {
+  const u = ler_('Usuarios').find(x => x.id === id);
+  if (!u) throw new Error('Pessoa não encontrada.');
+  const senha = senhaTemp_();
+  u.salt = novoId_();
+  u.hash = hash_(senha, u.salt);
+  u.trocarSenha = '1';
+  atualizar_('Usuarios', u);
+  excluirOnde_('Sessoes', s => s.userId === id);
+  return { nome: u.nome, login: u.login, senha: senha };
+}
+
+function adminAtivo_(id, ativo, eu) {
+  if (id === eu.id) throw new Error('Você não pode desativar o seu próprio acesso.');
+  const u = ler_('Usuarios').find(x => x.id === id);
+  if (!u) throw new Error('Pessoa não encontrada.');
+  u.ativo = ativo ? '1' : '';
+  atualizar_('Usuarios', u);
+  if (!ativo) excluirOnde_('Sessoes', s => s.userId === id);
+  return true;
+}
+
+// Painel: só percentuais, nunca valores
+function adminPainel_() {
+  const metas = ler_('metas'), reserva = ler_('reserva');
+  return ler_('Usuarios').filter(x => x.ativo === '1').map(u => {
+    const res = reserva.filter(r => r.userId === u.id);
+    const ultima = res.reduce((m, r) => (r.data > m ? r.data : m), '');
+    return {
+      nome: u.nome,
+      ultimaAtualizacao: ultima,
+      metas: metas.filter(m => m.userId === u.id).map(m => {
+        const saldo = res.filter(r => r.metaId === m.id).reduce((s, r) => s + (r.tipo === 'retirada' ? -1 : 1) * num_(r.valor), 0);
+        const alvo = num_(m.valorAlvo);
+        const pct = alvo > 0 ? Math.max(0, Math.min(100, Math.round(saldo / alvo * 100))) : 0;
+        return { nome: m.nome, prazo: m.prazo, pct: pct, concluida: m.concluida === '1' || pct >= 100 };
+      })
+    };
+  });
+}
+
+function mensagemAtual_() {
+  const h = hoje_();
+  const m = ler_('Mensagens').filter(x => x.data <= h)
+    .sort((a, b) => (b.data + b.criadoEm).localeCompare(a.data + a.criadoEm))[0];
+  return m ? { texto: m.texto, data: m.data } : null;
+}
+
+function adminSalvarMensagem_(r) {
+  const texto = String(r.texto || '').trim().slice(0, 500);
+  if (!texto) throw new Error('Escreva a mensagem.');
+  const data = /^\d{4}-\d{2}-\d{2}$/.test(r.data || '') ? r.data : hoje_();
+  if (r.id) {
+    const m = ler_('Mensagens').find(x => x.id === r.id);
+    if (!m) throw new Error('Mensagem não encontrada.');
+    m.texto = texto; m.data = data;
+    atualizar_('Mensagens', m);
+    return limpar_(m);
+  }
+  const m = { id: novoId_(), texto: texto, data: data, criadoEm: new Date().toISOString() };
+  inserir_('Mensagens', m);
+  return limpar_(m);
+}
+
+// ---------- utilidades ----------
+function excluirOnde_(aba, pred) {
+  const linhas = ler_(aba).filter(pred).map(x => x._linha).sort((a, b) => b - a);
+  linhas.forEach(l => excluirLinha_(aba, l));
+  return linhas.length;
+}
+function limpar_(o) { const c = Object.assign({}, o); delete c._linha; delete c.userId; return c; }
+function texto_(v) { return v == null ? '' : String(v).slice(0, 500); }
+function num_(v) { const n = Number(v); return isFinite(n) ? n : 0; }
+
+
+  function semear() {
+    const h = hojeLocal(), ym = h.slice(0, 7);
+    criarUsuario_('Taise', 'taise', 'admin', 'demo123');
+    const a = criarUsuario_('Ana Paula', 'ana', 'usuario', 'demo123');
+    const b = criarUsuario_('Bruno', 'bruno', 'usuario', 'demo123');
+    db.Usuarios.forEach(u => { u.trocarSenha = ''; });
+    const ins = (tab, uid, o) => { const x = Object.assign({ id: novoId_(), userId: uid }, o); inserir_(tab, x); return x; };
+    ins('agenda', a.id, { data: h, hora: '19:00', titulo: 'Academia', obs: '', feito: '' });
+    ins('agenda', a.id, { data: somaDias(h, 2), hora: '10:00', titulo: 'Dentista', obs: 'Levar carteirinha', feito: '' });
+    const f1 = ins('fixas', a.id, { descricao: 'Aluguel', valor: '900', dia: '5', ativa: '1' });
+    ins('fixas', a.id, { descricao: 'Internet', valor: '99.90', dia: '15', ativa: '1' });
+    ins('fixas', a.id, { descricao: 'Luz', valor: '140', dia: '20', ativa: '1' });
+    ins('pagFixas', a.id, { contaId: f1.id, mes: ym, pagoEm: ym + '-05' });
+    ins('contas', a.id, { descricao: 'Celular novo (3/10)', valor: '120', vencimento: ym + '-12', pago: '', pagoEm: '' });
+    const m1 = ins('metas', a.id, { nome: 'Viagem para a praia', valorAlvo: '3000', prazo: somaMeses(ym, 6) + '-01', concluida: '' });
+    const m2 = ins('metas', a.id, { nome: 'Reserva de emergência', valorAlvo: '2000', prazo: '', concluida: '' });
+    ins('reserva', a.id, { data: somaDias(h, -20), tipo: 'deposito', valor: '400', metaId: m1.id, obs: '' });
+    ins('reserva', a.id, { data: somaDias(h, -3), tipo: 'deposito', valor: '350', metaId: m1.id, obs: 'Comissão' });
+    ins('reserva', a.id, { data: somaDias(h, -10), tipo: 'deposito', valor: '600', metaId: m2.id, obs: '' });
+    const m3 = ins('metas', b.id, { nome: 'Entrada da moto', valorAlvo: '5000', prazo: '', concluida: '' });
+    ins('reserva', b.id, { data: somaDias(h, -5), tipo: 'deposito', valor: '1100', metaId: m3.id, obs: '' });
+    inserir_('Mensagens', { id: novoId_(), texto: 'Cada real guardado hoje é um passo a mais rumo ao seu sonho. Você consegue!', data: h, criadoEm: new Date().toISOString() });
+    gravar();
+  }
+  return { chamar(req) { if (!db) carregar(); return JSON.parse(JSON.stringify(rotear_(req))); } };
+})();
+
+// ====== utilidades ======
+function hojeLocal() { const d = new Date(); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
+function p2(n) { return String(n).padStart(2, '0'); }
+function somaDias(iso, k) { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + k); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
+function somaMeses(ym, k) { let [y, m] = ym.split('-').map(Number); m += k; while (m > 12) { m -= 12; y++; } while (m < 1) { m += 12; y--; } return y + '-' + p2(m); }
+function diasNoMes(ym) { const [y, m] = ym.split('-').map(Number); return new Date(y, m, 0).getDate(); }
+function mesesEntre(ymA, ymB) { const [a, b] = ymA.split('-').map(Number), [c, d] = ymB.split('-').map(Number); return (c - a) * 12 + (d - b); }
+const R = n => (Number(n) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const N = v => { let s = String(v == null ? '' : v).trim().replace(/[R$\s]/g, ''); if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); const n = Number(s); return isFinite(n) ? n : NaN; };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const dBR = iso => iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : '';
+const dCurta = iso => iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) : '';
+const nomeMes = ym => new Date(ym + '-15T12:00:00').toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+const nomeDia = iso => { const h = hojeLocal(); if (iso === h) return 'Hoje'; if (iso === somaDias(h, 1)) return 'Amanhã'; if (iso === somaDias(h, -1)) return 'Ontem'; return new Date(iso + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' }); };
+function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+
+// ====== estado e API ======
+const S = { token: ls('kg_fin_token'), usuario: null, d: null, aba: 'inicio', mes: hojeLocal().slice(0, 7), agVer: 'proximos', adm: { sub: 'painel', painel: null, msgs: null, users: null } };
+
+async function api(acao, dados) {
+  const req = Object.assign({ acao: acao, token: S.token }, dados || {});
+  try {
+    if (!API_URL) return MOCK.chamar(req);
+    const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify(req) });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.erro);
+    return j.dados;
+  } catch (e) {
+    const msg = e.message || String(e);
+    if (msg === 'SESSAO_EXPIRADA') { sairLocal(); throw new Error('Sua sessão expirou. Entre de novo.'); }
+    if (msg === 'Failed to fetch' || msg.includes('NetworkError')) throw new Error('Sem conexão. Confira a internet e tente de novo.');
+    throw e;
+  }
+}
+let toastT;
+function toast(t, ruim) { clearTimeout(toastT); document.querySelectorAll('.toast').forEach(x => x.remove()); const el = document.createElement('div'); el.className = 'toast' + (ruim ? ' bad' : ''); el.textContent = t; document.body.appendChild(el); toastT = setTimeout(() => el.remove(), ruim ? 4000 : 1800); }
+
+async function salvar(tabela, itens) {
+  try {
+    const salvos = await api('salvar', { tabela: tabela, itens: Array.isArray(itens) ? itens : [itens] });
+    salvos.forEach(it => { const lista = S.d[tabela], i = lista.findIndex(x => x.id === it.id); if (i >= 0) lista[i] = it; else lista.push(it); });
+    render(); return salvos;
+  } catch (e) { toast(e.message, true); throw e; }
+}
+async function excluir(tabela, id) {
+  try {
+    await api('excluir', { tabela: tabela, id: id });
+    S.d[tabela] = S.d[tabela].filter(x => x.id !== id);
+    if (tabela === 'fixas') S.d.pagFixas = S.d.pagFixas.filter(x => x.contaId !== id);
+    render();
+  } catch (e) { toast(e.message, true); throw e; }
+}
+
+// ====== entrada ======
+async function iniciar() {
+  if (!S.token) return telaLogin();
+  try {
+    S.d = await api('dados');
+    S.usuario = S.d.usuario;
+    if (S.usuario.trocarSenha) return telaTrocarSenha(true);
+    render();
+  } catch (e) { telaLogin(e.message); }
+}
+function banner() { return API_URL ? '' : '<div class="demo">Modo demonstração: os dados ficam só neste aparelho. Entre com <b>taise</b> ou <b>ana</b> e a senha <b>demo123</b>.</div>'; }
+
+function telaLogin(erro) {
+  document.getElementById('app').innerHTML = banner() + `
+  <div class="login"><form class="box" onsubmit="entrar(event)">
+    <img src="icon-192.png" alt="" onerror="this.style.display='none'">
+    <h2>Minhas Finanças</h2><p class="sub">Mentoria Financeira · Kaluf &amp; Gomes</p>
+    <label>Login</label><input id="lg" autocomplete="username" autocapitalize="none" required>
+    <label>Senha</label><input id="pw" type="password" autocomplete="current-password" required>
+    <div class="erro" id="er">${esc(erro || '')}</div>
+    <button class="btn full" id="bt">Entrar</button>
+    <p class="priv" style="margin-top:14px">Seus dados financeiros são só seus. Ninguém mais vê os seus valores.</p>
+  </form></div>`;
+}
+async function entrar(ev) {
+  ev.preventDefault();
+  const bt = document.getElementById('bt'); bt.disabled = true; bt.textContent = 'Entrando…';
+  try {
+    const r = await api('login', { login: document.getElementById('lg').value, senha: document.getElementById('pw').value });
+    S.token = r.token; ls('kg_fin_token', r.token); S.usuario = r.usuario;
+    if (r.usuario.trocarSenha) return telaTrocarSenha(true);
+    S.d = await api('dados'); S.aba = 'inicio'; render();
+  } catch (e) { document.getElementById('er').textContent = e.message; bt.disabled = false; bt.textContent = 'Entrar'; }
+}
+function telaTrocarSenha(obrigatorio) {
+  const html = `<form class="box" onsubmit="trocarSenha(event, ${obrigatorio})">
+    <h2>${obrigatorio ? 'Crie a sua senha' : 'Trocar senha'}</h2>
+    <p class="sub">${obrigatorio ? 'Primeiro acesso: troque a senha provisória por uma só sua.' : ''}</p>
+    <label>Senha ${obrigatorio ? 'provisória' : 'atual'}</label><input id="sa" type="password" required>
+    <label>Nova senha (mín. 6 caracteres)</label><input id="sn" type="password" minlength="6" required autocomplete="new-password">
+    <label>Repita a nova senha</label><input id="sr" type="password" minlength="6" required autocomplete="new-password">
+    <div class="erro" id="er"></div>
+    <button class="btn full" id="bt">Salvar senha</button>
+    ${obrigatorio ? '' : '<button type="button" class="btn lin full" style="margin-top:8px" onclick="fecharModal()">Cancelar</button>'}
+  </form>`;
+  if (obrigatorio) document.getElementById('app').innerHTML = banner() + '<div class="login">' + html + '</div>';
+  else abrirModalHtml(html.replace('class="box"', 'class=""'));
+}
+async function trocarSenha(ev, obrigatorio) {
+  ev.preventDefault();
+  const er = document.getElementById('er'), nova = document.getElementById('sn').value;
+  if (nova !== document.getElementById('sr').value) { er.textContent = 'As senhas não conferem.'; return; }
+  try {
+    S.usuario = await api('trocarSenha', { atual: document.getElementById('sa').value, nova: nova });
+    if (obrigatorio) { S.d = await api('dados'); render(); } else fecharModal();
+    toast('Senha atualizada!');
+  } catch (e) { er.textContent = e.message; }
+}
+function sairLocal() { S.token = null; S.d = null; S.aba = 'inicio'; ls('kg_fin_token', null); S.adm = { sub: 'painel' }; }
+async function sair() { try { await api('sair'); } catch (e) {} sairLocal(); telaLogin(); }
+
+// ====== cálculos ======
+function itensDoMes(ym) {
+  const d = S.d, dm = diasNoMes(ym), itens = [];
+  d.fixas.filter(f => f.ativa === '1').forEach(f => {
+    const pg = d.pagFixas.find(p => p.contaId === f.id && p.mes === ym);
+    itens.push({ tipo: 'fixa', id: f.id, descricao: f.descricao, valor: N(f.valor), venc: ym + '-' + p2(Math.min(Number(f.dia) || 1, dm)), pago: !!pg, pagId: pg && pg.id });
+  });
+  d.contas.filter(c => (c.vencimento || '').slice(0, 7) === ym).forEach(c => {
+    itens.push({ tipo: 'conta', id: c.id, descricao: c.descricao, valor: N(c.valor), venc: c.vencimento, pago: c.pago === '1' });
+  });
+  return itens.sort((a, b) => a.venc.localeCompare(b.venc));
+}
+function contasAtrasadas() {
+  const h = hojeLocal();
+  const av = S.d.contas.filter(c => c.pago !== '1' && c.vencimento && c.vencimento < h).map(c => ({ tipo: 'conta', id: c.id, descricao: c.descricao, valor: N(c.valor), venc: c.vencimento, pago: false }));
+  const fx = itensDoMes(h.slice(0, 7)).filter(i => i.tipo === 'fixa' && !i.pago && i.venc < h);
+  return av.concat(fx).sort((a, b) => a.venc.localeCompare(b.venc));
+}
+function saldoMeta(id) { return S.d.reserva.filter(r => r.metaId === id).reduce((s, r) => s + (r.tipo === 'retirada' ? -1 : 1) * N(r.valor), 0); }
+function totalReserva() { return S.d.reserva.reduce((s, r) => s + (r.tipo === 'retirada' ? -1 : 1) * N(r.valor), 0); }
+
+// ====== renderização ======
+const ICON = {
+  inicio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+  agenda: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  contas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>',
+  metas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>',
+  mentora: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>'
+};
+const TITULOS = { inicio: 'Início', agenda: 'Agenda', contas: 'Contas', metas: 'Metas e Reserva', mentora: 'Mentora' };
+
+function render() {
+  if (!S.d) return;
+  const abas = ['inicio', 'agenda', 'contas', 'metas'].concat(S.usuario.perfil === 'admin' ? ['mentora'] : []);
+  if (!abas.includes(S.aba)) S.aba = 'inicio';
+  const corpo = { inicio: vInicio, agenda: vAgenda, contas: vContas, metas: vMetas, mentora: vMentora }[S.aba]();
+  const fab = { agenda: 'novoCompromisso()', contas: 'escolherNovaConta()', metas: 'novoLancamento()' }[S.aba];
+  document.getElementById('app').innerHTML = banner() + `
+  <header><div class="top"><div><div class="ola">Olá, ${esc(S.usuario.nome.split(' ')[0])}</div><h1>${TITULOS[S.aba]}</h1></div>
+    <div><button class="sair" onclick="telaTrocarSenha(false)">Senha</button> <button class="sair" onclick="sair()">Sair</button></div></div></header>
+  <main>${corpo}</main>
+  ${fab ? `<button class="fab" onclick="${fab}" aria-label="Adicionar">+</button>` : ''}
+  <nav>${abas.map(a => `<button class="${S.aba === a ? 'on' : ''}" onclick="irPara('${a}')">${ICON[a]}${TITULOS[a].split(' ')[0]}</button>`).join('')}</nav>`;
+}
+function irPara(a) { S.aba = a; window.scrollTo(0, 0); render(); if (a === 'mentora') carregarAdmin(); }
+
+function linhaConta(i, mostrarData) {
+  const h = hojeLocal(), atraso = !i.pago && i.venc < h;
+  return `<div class="row ${i.pago ? 'done' : ''}">
+    <button class="chk ${i.pago ? 'on' : ''}" onclick="alternarPago('${i.tipo}','${i.id}','${i.venc.slice(0, 7)}')" aria-label="Pago">${i.pago ? '✓' : ''}</button>
+    <div class="info" onclick="${i.tipo === 'fixa' ? `editarFixa('${i.id}')` : `editarConta('${i.id}')`}">
+      <div class="t">${esc(i.descricao)}</div>
+      <div class="s">vence ${mostrarData ? dBR(i.venc) : dCurta(i.venc)} ${i.tipo === 'fixa' ? '<span class="tag fixa">fixa</span>' : ''} ${atraso ? '<span class="tag atraso">atrasada</span>' : ''}</div>
+    </div><div class="v">${R(i.valor)}</div></div>`;
+}
+function linhaCompromisso(c, comData) {
+  return `<div class="row ${c.feito === '1' ? 'done' : ''}">
+    <button class="chk ${c.feito === '1' ? 'on' : ''}" onclick="alternarFeito('${c.id}')" aria-label="Feito">${c.feito === '1' ? '✓' : ''}</button>
+    <div class="info" onclick="editarCompromisso('${c.id}')"><div class="t">${esc(c.titulo)}</div>
+    <div class="s">${comData ? nomeDia(c.data) + ' · ' : ''}${c.hora ? esc(c.hora) : 'dia todo'}${c.obs ? ' · ' + esc(c.obs) : ''}</div></div></div>`;
+}
+
+function vInicio() {
+  const h = hojeLocal(), d = S.d;
+  const ag = d.agenda.filter(c => c.data >= h && c.data <= somaDias(h, 7) && c.feito !== '1').sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora)).slice(0, 5);
+  const atr = contasAtrasadas();
+  const prox = itensDoMes(h.slice(0, 7)).concat(itensDoMes(somaMeses(h.slice(0, 7), 1))).filter(i => !i.pago && i.venc >= h && i.venc <= somaDias(h, 7));
+  const metas = d.metas.filter(m => m.concluida !== '1');
+  let html = '';
+  if (d.mensagem) html += `<div class="card msg"><div class="aspas">“</div><p>${esc(d.mensagem.texto)}</p><small>Mensagem da sua mentora · ${dCurta(d.mensagem.data)}</small></div>`;
+  html += `<div class="card"><h3>Próximos compromissos</h3>${ag.length ? ag.map(c => linhaCompromisso(c, true)).join('') : '<div class="vazio">Nada marcado para os próximos 7 dias.</div>'}</div>`;
+  html += `<div class="card"><h3>Contas para ficar de olho</h3>${atr.concat(prox).length ? atr.concat(prox).map(i => linhaConta(i, true)).join('') : '<div class="vazio">Nenhuma conta atrasada ou vencendo nesta semana. 👏</div>'}</div>`;
+  html += `<div class="card" onclick="irPara('metas')" style="cursor:pointer"><h3>Minha reserva</h3><div class="big">${R(totalReserva())}</div>
+    ${metas.slice(0, 3).map(m => { const a = N(m.valorAlvo), p = a > 0 ? Math.min(100, Math.round(saldoMeta(m.id) / a * 100)) : 0; return `<div class="mini"><span>${esc(m.nome)}</span><div class="bar"><i style="width:${Math.max(0, p)}%"></i></div><b>${Math.max(0, p)}%</b></div>`; }).join('') || '<div class="vazio">Cadastre a sua primeira meta na aba Metas.</div>'}</div>`;
+  return html;
+}
+
+function vAgenda() {
+  const h = hojeLocal();
+  let lista = S.d.agenda.slice();
+  lista = S.agVer === 'proximos' ? lista.filter(c => c.data >= h).sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora))
+    : lista.filter(c => c.data < h).sort((a, b) => (b.data + b.hora).localeCompare(a.data + a.hora)).slice(0, 60);
+  const grupos = {};
+  lista.forEach(c => (grupos[c.data] = grupos[c.data] || []).push(c));
+  return `<div class="seg"><button class="${S.agVer === 'proximos' ? 'on' : ''}" onclick="S.agVer='proximos';render()">Próximos</button><button class="${S.agVer === 'anteriores' ? 'on' : ''}" onclick="S.agVer='anteriores';render()">Anteriores</button></div>
+  ${Object.keys(grupos).length ? Object.keys(grupos).map(dt => `<div class="dia">${nomeDia(dt)}${dt === h ? '' : ' · ' + dCurta(dt)}</div><div class="card" style="padding:4px 16px">${grupos[dt].map(c => linhaCompromisso(c)).join('')}</div>`).join('')
+    : `<div class="card"><div class="vazio">${S.agVer === 'proximos' ? 'Nenhum compromisso marcado. Toque no + para adicionar.' : 'Nenhum compromisso anterior.'}</div></div>`}`;
+}
+
+function vContas() {
+  const ym = S.mes, itens = itensDoMes(ym);
+  const tot = itens.reduce((s, i) => s + i.valor, 0), pago = itens.filter(i => i.pago).reduce((s, i) => s + i.valor, 0);
+  const fixas = itens.filter(i => i.tipo === 'fixa'), avul = itens.filter(i => i.tipo === 'conta');
+  const inativas = S.d.fixas.filter(f => f.ativa !== '1');
+  return `<div class="mesnav"><button onclick="S.mes=somaMeses(S.mes,-1);render()">‹</button><b>${nomeMes(ym)}</b><button onclick="S.mes=somaMeses(S.mes,1);render()">›</button></div>
+  <div class="resumo"><div><small>Total do mês</small><b>${R(tot)}</b></div><div><small>Já paguei</small><b style="color:var(--ok)">${R(pago)}</b></div><div><small>Falta pagar</small><b style="color:var(--bad)">${R(tot - pago)}</b></div></div>
+  <div class="card"><h3>Contas fixas <button class="btn sm lin" onclick="novaFixa()">+ fixa</button></h3>${fixas.length ? fixas.map(i => linhaConta(i)).join('') : '<div class="vazio">Cadastre as contas que se repetem todo mês: aluguel, luz, internet…</div>'}
+  ${inativas.length ? `<div class="s" style="font-size:12px;color:var(--muted);margin-top:8px">Pausadas: ${inativas.map(f => `<a href="#" onclick="editarFixa('${f.id}');return false">${esc(f.descricao)}</a>`).join(', ')}</div>` : ''}</div>
+  <div class="card"><h3>Contas a pagar <button class="btn sm lin" onclick="novaConta()">+ conta</button></h3>${avul.length ? avul.map(i => linhaConta(i)).join('') : '<div class="vazio">Nenhuma conta avulsa neste mês.</div>'}</div>`;
+}
+
+function vMetas() {
+  const h = hojeLocal(), d = S.d, ids = d.metas.map(m => m.id);
+  const livre = d.reserva.filter(r => !ids.includes(r.metaId)).reduce((s, r) => s + (r.tipo === 'retirada' ? -1 : 1) * N(r.valor), 0);
+  const metas = d.metas.slice().sort((a, b) => (a.concluida || '').localeCompare(b.concluida || ''));
+  const hist = d.reserva.slice().sort((a, b) => b.data.localeCompare(a.data)).slice(0, 25);
+  return `<div class="card"><h3>Total guardado</h3><div class="big">${R(totalReserva())}</div>${livre ? `<div class="s" style="font-size:12.5px;color:var(--muted)">${R(livre)} sem meta definida</div>` : ''}
+  <div class="btns"><button class="btn gold sm" onclick="novoLancamento()">+ Guardar</button><button class="btn lin sm" onclick="novoLancamento('', 'retirada')">Retirar</button></div></div>
+  <div class="card"><h3>Minhas metas <button class="btn sm lin" onclick="novaMeta()">+ meta</button></h3>
+  ${metas.length ? metas.map(m => {
+    const alvo = N(m.valorAlvo), s = saldoMeta(m.id), p = alvo > 0 ? Math.max(0, Math.min(100, Math.round(s / alvo * 100))) : 0, falta = Math.max(0, alvo - s);
+    let dica = '';
+    if (m.concluida !== '1' && falta > 0 && m.prazo) { const meses = mesesEntre(h.slice(0, 7), m.prazo.slice(0, 7)); dica = meses > 0 ? `Para chegar até ${nomeMes(m.prazo.slice(0, 7))}: guarde ${R(falta / meses)} por mês.` : 'O prazo chegou. Que tal rever a data?'; }
+    if (falta <= 0 && alvo > 0) dica = '🎉 Meta alcançada! Parabéns!';
+    return `<div class="meta"><div class="cab"><b onclick="editarMeta('${m.id}')" style="cursor:pointer">${esc(m.nome)}${m.concluida === '1' ? ' <span class="tag ok">concluída</span>' : ''}</b><span class="pct">${p}%</span></div>
+    <div class="bar"><i style="width:${p}%"></i></div>
+    <div class="s">${R(s)} de ${R(alvo)}${m.prazo ? ' · prazo ' + dBR(m.prazo).slice(3) : ''}</div>${dica ? `<div class="dica">${dica}</div>` : ''}
+    <div class="btns"><button class="btn sm gold" onclick="novoLancamento('${m.id}')">+ Guardar</button><button class="btn sm lin" onclick="editarMeta('${m.id}')">Editar</button></div></div>`;
+  }).join('') : '<div class="vazio">Qual é o seu sonho? Viagem, moto, quitar uma dívida, reserva de emergência… Cadastre a sua primeira meta.</div>'}</div>
+  <div class="card"><h3>Movimentações</h3>${hist.length ? hist.map(r => { const m = d.metas.find(x => x.id === r.metaId); return `<div class="row"><div class="info" onclick="editarLancamento('${r.id}')"><div class="t">${r.tipo === 'retirada' ? 'Retirada' : 'Guardei'}${m ? ' · ' + esc(m.nome) : ''}</div><div class="s">${dBR(r.data)}${r.obs ? ' · ' + esc(r.obs) : ''}</div></div><div class="v" style="color:${r.tipo === 'retirada' ? 'var(--bad)' : 'var(--ok)'}">${r.tipo === 'retirada' ? '−' : '+'} ${R(r.valor)}</div></div>`; }).join('') : '<div class="vazio">Nenhuma movimentação ainda.</div>'}</div>
+  <p class="priv">🔒 Seus valores são só seus. A mentora vê apenas o nome e o % de cada meta, para acompanhar a sua evolução.</p>`;
+}
+
+// ====== formulários ======
+let modalSalvar = null;
+function abrirModalHtml(html) { fecharModal(); const ov = document.createElement('div'); ov.className = 'ov'; ov.id = 'ov'; ov.innerHTML = '<div class="modal">' + html + '</div>'; ov.addEventListener('click', e => { if (e.target === ov) fecharModal(); }); document.body.appendChild(ov); const f = ov.querySelector('input,textarea,select'); if (f && window.innerWidth > 700) f.focus(); }
+function fecharModal() { const o = document.getElementById('ov'); if (o) o.remove(); modalSalvar = null; }
+function modal(titulo, campos, onSalvar, onExcluir) {
+  abrirModalHtml(`<form onsubmit="enviarModal(event)"><h2>${titulo}</h2>${campos}<div class="erro" id="mer"></div>
+    <div class="acoes">${onExcluir ? '<button type="button" class="btn bad" onclick="excluirModal()">Excluir</button>' : ''}<button type="button" class="btn lin" onclick="fecharModal()">Cancelar</button><button class="btn" id="msb">Salvar</button></div></form>`);
+  modalSalvar = onSalvar;
+  window._modalExcluir = onExcluir;
+}
+async function enviarModal(ev) {
+  ev.preventDefault();
+  const b = document.getElementById('msb'), er = document.getElementById('mer');
+  b.disabled = true; b.textContent = 'Salvando…';
+  try { await modalSalvar(campo); fecharModal(); toast('Salvo!'); }
+  catch (e) { er.textContent = e.message; b.disabled = false; b.textContent = 'Salvar'; }
+}
+async function excluirModal() { if (!(await confirmar('Excluir este item?'))) return; try { await window._modalExcluir(); fecharModal(); toast('Excluído'); } catch (e) { document.getElementById('mer').textContent = e.message; } }
+function confirmar(msg) {
+  return new Promise(res => {
+    const ov = document.createElement('div'); ov.className = 'ov'; ov.style.zIndex = 70; ov.style.alignItems = 'center';
+    ov.innerHTML = '<div class="modal" style="border-radius:18px;max-width:360px;margin:16px"><h2 style="font-size:16px">' + esc(msg) + '</h2><div class="acoes"><button class="btn lin" data-r="0">Cancelar</button><button class="btn bad" data-r="1">Confirmar</button></div></div>';
+    ov.addEventListener('click', e => { const r = e.target.dataset && e.target.dataset.r; if (r !== undefined || e.target === ov) { ov.remove(); res(r === '1'); } });
+    document.body.appendChild(ov);
+  });
+}
+const campo = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+function valorOk(v) { const n = N(v); if (!(n > 0)) throw new Error('Informe um valor maior que zero (ex.: 150,00).'); return String(Math.round(n * 100) / 100); }
+const fmtIn = v => v === '' || v == null ? '' : String(N(v)).replace('.', ',');
+
+function formCompromisso(c) {
+  c = c || { data: hojeLocal(), hora: '', titulo: '', obs: '' };
+  return `<label>O que é?</label><input id="f_t" value="${esc(c.titulo)}" required maxlength="120" placeholder="Ex.: Dentista">
+  <div class="grid2"><div><label>Data</label><input id="f_d" type="date" value="${esc(c.data)}" required></div><div><label>Hora (opcional)</label><input id="f_h" type="time" value="${esc(c.hora)}"></div></div>
+  <label>Observação</label><input id="f_o" value="${esc(c.obs)}" maxlength="200">`;
+}
+function novoCompromisso() { modal('Novo compromisso', formCompromisso(), async f => salvar('agenda', { data: f('f_d'), hora: f('f_h'), titulo: f('f_t'), obs: f('f_o'), feito: '' })); }
+function editarCompromisso(id) { const c = S.d.agenda.find(x => x.id === id); modal('Compromisso', formCompromisso(c), async f => salvar('agenda', { id: id, data: f('f_d'), hora: f('f_h'), titulo: f('f_t'), obs: f('f_o') }), () => excluir('agenda', id)); }
+function alternarFeito(id) { const c = S.d.agenda.find(x => x.id === id); salvar('agenda', { id: id, feito: c.feito === '1' ? '' : '1' }).catch(() => {}); }
+
+function escolherNovaConta() {
+  abrirModalHtml(`<h2>O que você quer lançar?</h2><div class="btns" style="flex-direction:column;margin-top:14px">
+  <button class="btn" onclick="novaFixa()">Conta fixa <small style="font-weight:400;opacity:.8">(todo mês: aluguel, luz…)</small></button>
+  <button class="btn gold" onclick="novaConta()">Conta a pagar <small style="font-weight:400;opacity:.8">(avulsa ou parcelada)</small></button>
+  <button class="btn lin" onclick="fecharModal()">Cancelar</button></div>`);
+}
+function formFixa(f) {
+  f = f || { descricao: '', valor: '', dia: '10', ativa: '1' };
+  return `<label>Descrição</label><input id="f_ds" value="${esc(f.descricao)}" required maxlength="80" placeholder="Ex.: Aluguel">
+  <div class="grid2"><div><label>Valor (R$)</label><input id="f_v" inputmode="decimal" value="${fmtIn(f.valor)}" required placeholder="0,00"></div><div><label>Vence todo dia</label><input id="f_dia" type="number" min="1" max="31" value="${esc(f.dia)}" required></div></div>
+  <label>Situação</label><select id="f_at"><option value="1" ${f.ativa === '1' ? 'selected' : ''}>Ativa</option><option value="" ${f.ativa !== '1' ? 'selected' : ''}>Pausada (não aparece nos meses)</option></select>`;
+}
+function dadosFixa(f) { const dia = Math.round(Number(f('f_dia'))); if (!(dia >= 1 && dia <= 31)) throw new Error('Dia de vencimento entre 1 e 31.'); return { descricao: f('f_ds'), valor: valorOk(f('f_v')), dia: String(dia), ativa: f('f_at') }; }
+function novaFixa() { modal('Nova conta fixa', formFixa(), async f => salvar('fixas', dadosFixa(f))); }
+function editarFixa(id) { const x = S.d.fixas.find(y => y.id === id); modal('Conta fixa', formFixa(x) + '<p class="priv" style="text-align:left;margin:10px 0 0">Excluir apaga também o histórico de pagamentos. Se ela só parou, prefira “Pausada”.</p>', async f => salvar('fixas', Object.assign({ id: id }, dadosFixa(f))), () => excluir('fixas', id)); }
+
+function formConta(c, nova) {
+  c = c || { descricao: '', valor: '', vencimento: hojeLocal() };
+  return `<label>Descrição</label><input id="f_ds" value="${esc(c.descricao)}" required maxlength="80" placeholder="Ex.: Cartão, boleto da loja…">
+  <div class="grid2"><div><label>Valor${nova ? ' da parcela' : ''} (R$)</label><input id="f_v" inputmode="decimal" value="${fmtIn(c.valor)}" required placeholder="0,00"></div><div><label>Vencimento${nova ? ' (1ª)' : ''}</label><input id="f_vc" type="date" value="${esc(c.vencimento)}" required></div></div>
+  ${nova ? '<label>Número de parcelas</label><input id="f_p" type="number" min="1" max="48" value="1">' : ''}`;
+}
+function novaConta() {
+  modal('Nova conta a pagar', formConta(null, true), async f => {
+    const n = Math.max(1, Math.min(48, Math.round(Number(f('f_p')) || 1))), v = valorOk(f('f_v')), venc = f('f_vc'), ds = f('f_ds');
+    if (!venc) throw new Error('Informe o vencimento.');
+    const dia = Number(venc.slice(8, 10)), itens = [];
+    for (let i = 0; i < n; i++) { const ym = somaMeses(venc.slice(0, 7), i); itens.push({ descricao: n > 1 ? `${ds} (${i + 1}/${n})` : ds, valor: v, vencimento: ym + '-' + p2(Math.min(dia, diasNoMes(ym))), pago: '', pagoEm: '' }); }
+    return salvar('contas', itens);
+  });
+}
+function editarConta(id) { const c = S.d.contas.find(x => x.id === id); modal('Conta a pagar', formConta(c), async f => salvar('contas', { id: id, descricao: f('f_ds'), valor: valorOk(f('f_v')), vencimento: f('f_vc') }), () => excluir('contas', id)); }
+
+function alternarPago(tipo, id, ym) {
+  if (tipo === 'conta') { const c = S.d.contas.find(x => x.id === id), p = c.pago !== '1'; salvar('contas', { id: id, pago: p ? '1' : '', pagoEm: p ? hojeLocal() : '' }).catch(() => {}); return; }
+  const pg = S.d.pagFixas.find(p => p.contaId === id && p.mes === ym);
+  if (pg) excluir('pagFixas', pg.id).catch(() => {}); else salvar('pagFixas', { contaId: id, mes: ym, pagoEm: hojeLocal() }).catch(() => {});
+}
+
+function formMeta(m) {
+  m = m || { nome: '', valorAlvo: '', prazo: '', concluida: '' };
+  return `<label>Qual é a meta?</label><input id="f_n" value="${esc(m.nome)}" required maxlength="80" placeholder="Ex.: Viagem, moto, quitar o cartão">
+  <div class="grid2"><div><label>Quanto preciso (R$)</label><input id="f_v" inputmode="decimal" value="${fmtIn(m.valorAlvo)}" required placeholder="0,00"></div><div><label>Até quando (mês)</label><input id="f_pz" type="month" value="${esc((m.prazo || '').slice(0, 7))}"></div></div>
+  ${m.id ? `<label>Situação</label><select id="f_c"><option value="">Em andamento</option><option value="1" ${m.concluida === '1' ? 'selected' : ''}>Concluída</option></select>` : ''}`;
+}
+function dadosMeta(f) { const pz = f('f_pz'); return { nome: f('f_n'), valorAlvo: valorOk(f('f_v')), prazo: pz ? pz + '-01' : '' }; }
+function novaMeta() { modal('Nova meta', formMeta(), async f => salvar('metas', Object.assign(dadosMeta(f), { concluida: '' }))); }
+function editarMeta(id) { const m = S.d.metas.find(x => x.id === id); modal('Meta', formMeta(m) + '<p class="priv" style="text-align:left;margin:10px 0 0">Ao excluir a meta, o dinheiro guardado nela continua no total, como “sem meta”.</p>', async f => salvar('metas', Object.assign({ id: id, concluida: document.getElementById('f_c').value }, dadosMeta(f))), () => excluir('metas', id)); }
+
+function formLanc(r) {
+  const ops = S.d.metas.filter(m => m.concluida !== '1' || m.id === r.metaId).map(m => `<option value="${m.id}" ${m.id === r.metaId ? 'selected' : ''}>${esc(m.nome)}</option>`).join('');
+  return `<label>Tipo</label><select id="f_tp"><option value="deposito">Guardei dinheiro</option><option value="retirada" ${r.tipo === 'retirada' ? 'selected' : ''}>Retirei da reserva</option></select>
+  <div class="grid2"><div><label>Valor (R$)</label><input id="f_v" inputmode="decimal" value="${fmtIn(r.valor)}" required placeholder="0,00"></div><div><label>Data</label><input id="f_d" type="date" value="${esc(r.data)}" required></div></div>
+  <label>Para qual meta?</label><select id="f_m"><option value="">Sem meta (reserva geral)</option>${ops}</select>
+  <label>Observação</label><input id="f_o" value="${esc(r.obs || '')}" maxlength="120" placeholder="Ex.: comissão de dezembro">`;
+}
+function dadosLanc(f) { return { tipo: f('f_tp'), valor: valorOk(f('f_v')), data: f('f_d'), metaId: f('f_m'), obs: f('f_o') }; }
+function novoLancamento(metaId, tipo) { modal(tipo === 'retirada' ? 'Retirar da reserva' : 'Guardar dinheiro', formLanc({ tipo: tipo || 'deposito', valor: '', data: hojeLocal(), metaId: metaId || '' }), async f => salvar('reserva', dadosLanc(f))); }
+function editarLancamento(id) { const r = S.d.reserva.find(x => x.id === id); modal('Movimentação', formLanc(r), async f => salvar('reserva', Object.assign({ id: id }, dadosLanc(f))), () => excluir('reserva', id)); }
+
+// ====== área da mentora ======
+async function carregarAdmin(forcar) {
+  const sub = S.adm.sub, chave = { painel: 'painel', mensagens: 'msgs', pessoas: 'users' }[sub];
+  if (S.adm[chave] && !forcar) return;
+  try {
+    S.adm[chave] = await api({ painel: 'adminPainel', mensagens: 'adminMensagens', pessoas: 'adminUsuarios' }[sub]);
+    if (S.aba === 'mentora') render();
+  } catch (e) { toast(e.message, true); }
+}
+function subAdm(s) { S.adm.sub = s; render(); carregarAdmin(); }
+function vMentora() {
+  const s = S.adm.sub;
+  const seg = `<div class="seg">${[['painel', 'Painel de metas'], ['mensagens', 'Mensagens'], ['pessoas', 'Pessoas']].map(([k, t]) => `<button class="${s === k ? 'on' : ''}" onclick="subAdm('${k}')">${t}</button>`).join('')}<button onclick="carregarAdmin(true)">↻</button></div>`;
+  return seg + ({ painel: vPainel, mensagens: vMensagens, pessoas: vPessoas }[s])();
+}
+function vPainel() {
+  const p = S.adm.painel; if (!p) return '<div class="carreg">Carregando…</div>';
+  const todas = p.flatMap(x => x.metas.filter(m => !m.concluida || m.pct >= 100));
+  const media = todas.length ? Math.round(todas.reduce((s, m) => s + m.pct, 0) / todas.length) : 0;
+  const com = p.filter(x => x.metas.length).length;
+  return `<div class="resumo"><div><small>Participantes</small><b>${p.length}</b></div><div><small>Com metas</small><b>${com}</b></div><div><small>Alcance médio</small><b style="color:var(--gold)">${media}%</b></div></div>
+  <div class="card"><h3>Evolução por pessoa</h3>${p.map(x => `<div class="pessoa"><div class="nm"><b>${esc(x.nome)}</b><span class="s">${x.ultimaAtualizacao ? 'guardou em ' + dBR(x.ultimaAtualizacao) : 'ainda não lançou na reserva'}</span></div>
+    ${x.metas.length ? x.metas.map(m => `<div class="mini"><span title="${esc(m.nome)}">${esc(m.nome)}${m.concluida ? ' ✓' : ''}</span><div class="bar"><i style="width:${m.pct}%"></i></div><b>${m.pct}%</b></div>`).join('') : '<div class="s" style="margin-top:4px">Sem metas cadastradas</div>'}</div>`).join('')}</div>
+  <p class="priv">Aqui aparecem só os percentuais. Os valores de cada pessoa ficam privados.</p>`;
+}
+function vMensagens() {
+  const m = S.adm.msgs, h = hojeLocal();
+  const atual = m ? m.filter(x => x.data <= h)[0] : null;
+  return `<div class="card"><h3>Nova mensagem</h3><form onsubmit="publicarMsg(event)">
+    <textarea id="m_t" maxlength="500" required placeholder="Ex.: Pequenas economias diárias constroem grandes conquistas!"></textarea>
+    <label>Aparece a partir de</label><input id="m_d" type="date" value="${h}">
+    <button class="btn full" id="m_b">Publicar</button></form>
+    <p class="priv" style="text-align:left;margin:10px 0 0">Dica: programe as mensagens da semana de uma vez, cada uma com a sua data. A equipe vê sempre a mais recente que já chegou na data.</p></div>
+  <div class="card"><h3>Mensagens</h3>${!m ? '<div class="carreg">Carregando…</div>' : m.length ? m.map(x => `<div class="row"><div class="info"><div class="t" style="white-space:normal">${esc(x.texto)}</div><div class="s">${dBR(x.data)} ${atual && x.id === atual.id ? '<span class="tag ok">no ar agora</span>' : x.data > h ? '<span class="tag fixa">programada</span>' : ''}</div></div><button class="btn sm bad" onclick="excluirMsg('${x.id}')">Excluir</button></div>`).join('') : '<div class="vazio">Nenhuma mensagem ainda.</div>'}</div>`;
+}
+async function publicarMsg(ev) {
+  ev.preventDefault(); const b = document.getElementById('m_b'); b.disabled = true;
+  try { await api('adminSalvarMensagem', { texto: campo('m_t'), data: campo('m_d') }); toast('Mensagem publicada!'); await carregarAdmin(true); S.d = await api('dados'); render(); }
+  catch (e) { toast(e.message, true); b.disabled = false; }
+}
+async function excluirMsg(id) { if (!(await confirmar('Excluir esta mensagem?'))) return; try { await api('adminExcluirMensagem', { id: id }); await carregarAdmin(true); S.d = await api('dados'); render(); } catch (e) { toast(e.message, true); } }
+function vPessoas() {
+  const u = S.adm.users;
+  return `<div class="card"><h3>Cadastrar pessoa</h3><form onsubmit="criarPessoa(event)">
+    <label>Nome</label><input id="p_n" required maxlength="80" placeholder="Ex.: Ana Paula Souza">
+    <label>Login</label><input id="p_l" required autocapitalize="none" placeholder="Ex.: ana.souza" pattern="[a-z0-9._]{3,30}" title="Letras minúsculas, números, ponto ou _ (sem espaço e sem acento)">
+    <button class="btn full" id="p_b">Criar acesso</button></form></div>
+  <div class="card"><h3>Pessoas</h3>${!u ? '<div class="carreg">Carregando…</div>' : u.map(x => `<div class="row"><div class="info"><div class="t">${esc(x.nome)} ${x.perfil === 'admin' ? '<span class="tag fixa">mentora</span>' : ''} ${x.ativo ? '' : '<span class="tag atraso">desativado</span>'}</div><div class="s">login: ${esc(x.login)}</div></div>
+    ${x.perfil === 'admin' ? '' : `<button class="btn sm lin" onclick="resetSenha('${x.id}')">Nova senha</button><button class="btn sm ${x.ativo ? 'bad' : 'lin'}" onclick="ativar('${x.id}',${!x.ativo})">${x.ativo ? 'Desativar' : 'Reativar'}</button>`}</div>`).join('')}</div>`;
+}
+function mostrarCredenciais(r, titulo) {
+  const txt = `Olá, ${r.nome.split(' ')[0]}! Seu acesso ao app Minhas Finanças (Mentoria Financeira Kaluf & Gomes):\n\nLink: ${APP_LINK}\nLogin: ${r.login}\nSenha provisória: ${r.senha}\n\nNo primeiro acesso você vai criar a sua própria senha. Seus valores são só seus. 🔒`;
+  window._cred = txt;
+  abrirModalHtml(`<h2>${titulo}</h2><p class="s" style="color:var(--muted);font-size:13px">Envie esta mensagem para a pessoa (de preferência no particular). A senha provisória não aparece de novo.</p>
+  <div class="credenciais">${esc(txt)}</div><div class="acoes"><button class="btn lin" onclick="fecharModal()">Fechar</button><button class="btn gold" onclick="copiarCred()">Copiar mensagem</button></div>`);
+}
+function copiarCred() {
+  const t = window._cred;
+  const ok = () => toast('Copiado! Agora é só colar no WhatsApp.');
+  if (navigator.clipboard) navigator.clipboard.writeText(t).then(ok, fb); else fb();
+  function fb() { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); ok(); } catch (e) { toast('Selecione o texto e copie manualmente.', true); } a.remove(); }
+}
+async function criarPessoa(ev) {
+  ev.preventDefault(); const b = document.getElementById('p_b'); b.disabled = true;
+  try { const r = await api('adminCriarUsuario', { nome: campo('p_n'), login: campo('p_l').toLowerCase() }); await carregarAdmin(true); S.adm.painel = null; mostrarCredenciais(r, 'Acesso criado!'); }
+  catch (e) { toast(e.message, true); b.disabled = false; }
+}
+async function resetSenha(id) { if (!(await confirmar('Gerar uma nova senha provisória para esta pessoa?'))) return; try { const r = await api('adminResetSenha', { id: id }); mostrarCredenciais(r, 'Nova senha gerada'); } catch (e) { toast(e.message, true); } }
+async function ativar(id, ativo) { if (!ativo && !(await confirmar('Desativar o acesso? Os dados da pessoa ficam guardados.'))) return; try { await api('adminAtivo', { id: id, ativo: ativo }); S.adm.painel = null; await carregarAdmin(true); } catch (e) { toast(e.message, true); } }
+
+if ('serviceWorker' in navigator && API_URL && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+iniciar();
+</script>
+</body>
+</html>
