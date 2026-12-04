@@ -1,5 +1,5 @@
 // Guarda a tela do app para abrir rápido; os dados sempre vêm da planilha.
-const CACHE = 'kg-financas-v2';
+const CACHE = 'kg-financas-v3';
 const ARQS = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQS))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });

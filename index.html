@@ -113,7 +113,7 @@ textarea{min-height:90px;resize:vertical}
 // ====== CONFIGURAÇÃO ======
 // Cole aqui a URL /exec da implantação do Apps Script.
 // Deixe vazio para abrir em MODO DEMONSTRAÇÃO (dados só neste aparelho).
-const API_URL = 'https://script.google.com/macros/s/AKfycbwSCQa3gbQgOoeuyGj0tvd6J8emQ1faxboPTJG52FcYYYSburm2HOofvbhQF-8UcYyF/exec';
+const API_URL = '';
 const APP_LINK = location.href.split('?')[0].split('#')[0];
 
 // ====== MODO DEMONSTRAÇÃO (simula o servidor neste aparelho) ======
@@ -147,9 +147,11 @@ const ABAS = {
   pagFixas:  ['id', 'userId', 'contaId', 'mes', 'pagoEm'],
   contas:    ['id', 'userId', 'descricao', 'valor', 'vencimento', 'pago', 'pagoEm'],
   metas:     ['id', 'userId', 'nome', 'valorAlvo', 'prazo', 'concluida'],
-  reserva:   ['id', 'userId', 'data', 'tipo', 'valor', 'metaId', 'obs']
+  reserva:   ['id', 'userId', 'data', 'tipo', 'valor', 'metaId', 'obs'],
+  rendas:    ['id', 'userId', 'descricao', 'valor', 'dia', 'ativa'],
+  recebRendas: ['id', 'userId', 'rendaId', 'mes', 'valor', 'recebidoEm']
 };
-const TABELAS_USUARIO = ['agenda', 'fixas', 'pagFixas', 'contas', 'metas', 'reserva'];
+const TABELAS_USUARIO = ['agenda', 'fixas', 'pagFixas', 'contas', 'metas', 'reserva', 'rendas', 'recebRendas'];
 const DIAS_SESSAO = 30;
 
 function rotear_(r) {
@@ -252,7 +254,9 @@ const CAMPOS_EDITAVEIS = {
   pagFixas: ['contaId', 'mes', 'pagoEm'],
   contas: ['descricao', 'valor', 'vencimento', 'pago', 'pagoEm'],
   metas: ['nome', 'valorAlvo', 'prazo', 'concluida'],
-  reserva: ['data', 'tipo', 'valor', 'metaId', 'obs']
+  reserva: ['data', 'tipo', 'valor', 'metaId', 'obs'],
+  rendas: ['descricao', 'valor', 'dia', 'ativa'],
+  recebRendas: ['rendaId', 'mes', 'valor', 'recebidoEm']
 };
 
 function salvar_(u, tabela, itens) {
@@ -281,6 +285,7 @@ function excluir_(u, tabela, id) {
   const n = excluirOnde_(tabela, x => x.id === id && x.userId === u.id);
   if (!n) throw new Error('Registro não encontrado.');
   if (tabela === 'fixas') excluirOnde_('pagFixas', x => x.contaId === id && x.userId === u.id);
+  if (tabela === 'rendas') excluirOnde_('recebRendas', x => x.rendaId === id && x.userId === u.id);
   return true;
 }
 
@@ -375,6 +380,8 @@ function num_(v) { const n = Number(v); return isFinite(n) ? n : 0; }
     const ins = (tab, uid, o) => { const x = Object.assign({ id: novoId_(), userId: uid }, o); inserir_(tab, x); return x; };
     ins('agenda', a.id, { data: h, hora: '19:00', titulo: 'Academia', obs: '', feito: '' });
     ins('agenda', a.id, { data: somaDias(h, 2), hora: '10:00', titulo: 'Dentista', obs: 'Levar carteirinha', feito: '' });
+    const sal = ins('rendas', a.id, { descricao: 'Salário', valor: '2213', dia: '5', ativa: '1' });
+    ins('recebRendas', a.id, { rendaId: sal.id, mes: ym, valor: '', recebidoEm: ym + '-05' });
     const f1 = ins('fixas', a.id, { descricao: 'Aluguel', valor: '900', dia: '5', ativa: '1' });
     ins('fixas', a.id, { descricao: 'Internet', valor: '99.90', dia: '15', ativa: '1' });
     ins('fixas', a.id, { descricao: 'Luz', valor: '140', dia: '20', ativa: '1' });
@@ -412,14 +419,15 @@ function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); i
 // ====== estado e API ======
 const S = { token: ls('kg_fin_token'), usuario: null, d: null, aba: 'inicio', mes: hojeLocal().slice(0, 7), agVer: 'proximos', adm: { sub: 'painel', painel: null, msgs: null, users: null } };
 
+function normalizar(d) { ['agenda', 'fixas', 'pagFixas', 'contas', 'metas', 'reserva', 'rendas', 'recebRendas'].forEach(k => { d[k] = d[k] || []; }); return d; }
 async function api(acao, dados) {
   const req = Object.assign({ acao: acao, token: S.token }, dados || {});
   try {
-    if (!API_URL) return MOCK.chamar(req);
+    if (!API_URL) { const r = MOCK.chamar(req); return acao === 'dados' ? normalizar(r) : r; }
     const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify(req) });
     const j = await r.json();
     if (!j.ok) throw new Error(j.erro);
-    return j.dados;
+    return acao === 'dados' ? normalizar(j.dados) : j.dados;
   } catch (e) {
     const msg = e.message || String(e);
     if (msg === 'SESSAO_EXPIRADA') { sairLocal(); throw new Error('Sua sessão expirou. Entre de novo.'); }
@@ -442,6 +450,7 @@ async function excluir(tabela, id) {
     await api('excluir', { tabela: tabela, id: id });
     S.d[tabela] = S.d[tabela].filter(x => x.id !== id);
     if (tabela === 'fixas') S.d.pagFixas = S.d.pagFixas.filter(x => x.contaId !== id);
+    if (tabela === 'rendas') S.d.recebRendas = S.d.recebRendas.filter(x => x.rendaId !== id);
     render();
   } catch (e) { toast(e.message, true); throw e; }
 }
@@ -519,6 +528,19 @@ function itensDoMes(ym) {
   });
   return itens.sort((a, b) => a.venc.localeCompare(b.venc));
 }
+function rendasDoMes(ym) {
+  const dm = diasNoMes(ym);
+  return S.d.rendas.filter(r => r.ativa === '1').map(r => {
+    const rc = S.d.recebRendas.find(x => x.rendaId === r.id && x.mes === ym);
+    const valor = rc && rc.valor !== '' ? N(rc.valor) : N(r.valor);
+    return { id: r.id, descricao: r.descricao, valor: valor, ajustado: !!(rc && rc.valor !== ''), dia: ym + '-' + p2(Math.min(Number(r.dia) || 1, dm)), recebido: !!(rc && rc.recebidoEm), rc: rc };
+  }).sort((a, b) => a.dia.localeCompare(b.dia));
+}
+function balancoMes(ym) {
+  const ent = rendasDoMes(ym).reduce((s, r) => s + r.valor, 0);
+  const it = itensDoMes(ym), saida = it.reduce((s, i) => s + i.valor, 0), pago = it.filter(i => i.pago).reduce((s, i) => s + i.valor, 0);
+  return { ent: ent, saida: saida, pago: pago, sobra: ent - saida };
+}
 function contasAtrasadas() {
   const h = hojeLocal();
   const av = S.d.contas.filter(c => c.pago !== '1' && c.vencimento && c.vencimento < h).map(c => ({ tipo: 'conta', id: c.id, descricao: c.descricao, valor: N(c.valor), venc: c.vencimento, pago: false }));
@@ -578,6 +600,9 @@ function vInicio() {
   let html = '';
   if (d.mensagem) html += `<div class="card msg"><div class="aspas">“</div><p>${esc(d.mensagem.texto)}</p><small>Mensagem da sua mentora · ${dCurta(d.mensagem.data)}</small></div>`;
   html += `<div class="card"><h3>Próximos compromissos</h3>${ag.length ? ag.map(c => linhaCompromisso(c, true)).join('') : '<div class="vazio">Nada marcado para os próximos 7 dias.</div>'}</div>`;
+  const bm = balancoMes(h.slice(0, 7));
+  if (d.rendas.length) html += `<div class="card" onclick="irPara('contas')" style="cursor:pointer"><h3>Meu mês</h3><div class="resumo" style="margin:0"><div><small>Vou receber</small><b style="color:var(--ok)">${R(bm.ent)}</b></div><div><small>Contas</small><b style="color:var(--bad)">${R(bm.saida)}</b></div><div><small>${bm.sobra >= 0 ? 'Sobra' : 'Falta'}</small><b>${R(Math.abs(bm.sobra))}</b></div></div></div>`;
+  else html += `<div class="card"><h3>Meu mês</h3><div class="vazio">Cadastre o seu salário para ver quanto sobra depois das contas.</div><div class="btns"><button class="btn sm gold" onclick="novaRenda()">+ Cadastrar salário</button></div></div>`;
   html += `<div class="card"><h3>Contas para ficar de olho</h3>${atr.concat(prox).length ? atr.concat(prox).map(i => linhaConta(i, true)).join('') : '<div class="vazio">Nenhuma conta atrasada ou vencendo nesta semana. 👏</div>'}</div>`;
   html += `<div class="card" onclick="irPara('metas')" style="cursor:pointer"><h3>Minha reserva</h3><div class="big">${R(totalReserva())}</div>
     ${metas.slice(0, 3).map(m => { const a = N(m.valorAlvo), p = a > 0 ? Math.min(100, Math.round(saldoMeta(m.id) / a * 100)) : 0; return `<div class="mini"><span>${esc(m.nome)}</span><div class="bar"><i style="width:${Math.max(0, p)}%"></i></div><b>${Math.max(0, p)}%</b></div>`; }).join('') || '<div class="vazio">Cadastre a sua primeira meta na aba Metas.</div>'}</div>`;
@@ -601,8 +626,15 @@ function vContas() {
   const tot = itens.reduce((s, i) => s + i.valor, 0), pago = itens.filter(i => i.pago).reduce((s, i) => s + i.valor, 0);
   const fixas = itens.filter(i => i.tipo === 'fixa'), avul = itens.filter(i => i.tipo === 'conta');
   const inativas = S.d.fixas.filter(f => f.ativa !== '1');
+  const rendas = rendasDoMes(ym), ent = rendas.reduce((s, r) => s + r.valor, 0), sobra = ent - tot;
   return `<div class="mesnav"><button onclick="S.mes=somaMeses(S.mes,-1);render()">‹</button><b>${nomeMes(ym)}</b><button onclick="S.mes=somaMeses(S.mes,1);render()">›</button></div>
-  <div class="resumo"><div><small>Total do mês</small><b>${R(tot)}</b></div><div><small>Já paguei</small><b style="color:var(--ok)">${R(pago)}</b></div><div><small>Falta pagar</small><b style="color:var(--bad)">${R(tot - pago)}</b></div></div>
+  <div class="resumo"><div><small>Vou receber</small><b style="color:var(--ok)">${R(ent)}</b></div><div><small>Contas do mês</small><b style="color:var(--bad)">${R(tot)}</b></div><div><small>${sobra >= 0 ? 'Sobra' : 'Falta'}</small><b style="color:${sobra >= 0 ? 'var(--navy)' : 'var(--bad)'}">${R(Math.abs(sobra))}</b></div></div>
+  ${tot ? `<div class="s" style="font-size:12.5px;color:var(--muted);margin:-4px 2px 12px">Já paguei ${R(pago)} · falta pagar ${R(tot - pago)}</div>` : ''}
+  <div class="card"><h3>Salário a receber <button class="btn sm lin" onclick="novaRenda()">+ entrada</button></h3>${rendas.length ? rendas.map(r => `<div class="row ${r.recebido ? 'done' : ''}">
+    <button class="chk ${r.recebido ? 'on' : ''}" onclick="alternarRecebido('${r.id}','${ym}')" aria-label="Recebido">${r.recebido ? '✓' : ''}</button>
+    <div class="info" onclick="editarRenda('${r.id}','${ym}')"><div class="t">${esc(r.descricao)}</div><div class="s">${r.recebido ? 'recebido' : 'cai dia ' + dCurta(r.dia)}${r.ajustado ? ' <span class="tag fixa">valor deste mês</span>' : ''}</div></div>
+    <div class="v" style="color:var(--ok)">${R(r.valor)}</div></div>`).join('') : '<div class="vazio">Cadastre o seu salário para ver quanto sobra no mês depois das contas.</div>'}
+  ${sobra < 0 && ent > 0 ? '<div class="dica" style="background:#F7E1DE;color:var(--bad)">As contas deste mês passam do que você vai receber. Vale rever os gastos ou conversar com a sua mentora.</div>' : ''}</div>
   <div class="card"><h3>Contas fixas <button class="btn sm lin" onclick="novaFixa()">+ fixa</button></h3>${fixas.length ? fixas.map(i => linhaConta(i)).join('') : '<div class="vazio">Cadastre as contas que se repetem todo mês: aluguel, luz, internet…</div>'}
   ${inativas.length ? `<div class="s" style="font-size:12px;color:var(--muted);margin-top:8px">Pausadas: ${inativas.map(f => `<a href="#" onclick="editarFixa('${f.id}');return false">${esc(f.descricao)}</a>`).join(', ')}</div>` : ''}</div>
   <div class="card"><h3>Contas a pagar <button class="btn sm lin" onclick="novaConta()">+ conta</button></h3>${avul.length ? avul.map(i => linhaConta(i)).join('') : '<div class="vazio">Nenhuma conta avulsa neste mês.</div>'}</div>`;
@@ -674,6 +706,7 @@ function escolherNovaConta() {
   abrirModalHtml(`<h2>O que você quer lançar?</h2><div class="btns" style="flex-direction:column;margin-top:14px">
   <button class="btn" onclick="novaFixa()">Conta fixa <small style="font-weight:400;opacity:.8">(todo mês: aluguel, luz…)</small></button>
   <button class="btn gold" onclick="novaConta()">Conta a pagar <small style="font-weight:400;opacity:.8">(avulsa ou parcelada)</small></button>
+  <button class="btn lin" onclick="novaRenda()">Salário / entrada <small style="font-weight:400;opacity:.8">(o que vou receber)</small></button>
   <button class="btn lin" onclick="fecharModal()">Cancelar</button></div>`);
 }
 function formFixa(f) {
@@ -703,6 +736,33 @@ function novaConta() {
 }
 function editarConta(id) { const c = S.d.contas.find(x => x.id === id); modal('Conta a pagar', formConta(c), async f => salvar('contas', { id: id, descricao: f('f_ds'), valor: valorOk(f('f_v')), vencimento: f('f_vc') }), () => excluir('contas', id)); }
 
+function formRenda(r, ym) {
+  r = r || { descricao: 'Salário', valor: '', dia: '5', ativa: '1' };
+  const rc = r.id && ym ? S.d.recebRendas.find(x => x.rendaId === r.id && x.mes === ym) : null;
+  return `<label>Descrição</label><input id="f_ds" value="${esc(r.descricao)}" required maxlength="80" placeholder="Ex.: Salário, vale, renda extra">
+  <div class="grid2"><div><label>Valor que recebo (R$)</label><input id="f_v" inputmode="decimal" value="${fmtIn(r.valor)}" required placeholder="0,00"></div><div><label>Cai todo dia</label><input id="f_dia" type="number" min="1" max="31" value="${esc(r.dia)}" required></div></div>
+  ${r.id && ym ? `<label>Valor só em ${nomeMes(ym)} (opcional)</label><input id="f_vm" inputmode="decimal" value="${rc && rc.valor !== '' ? fmtIn(rc.valor) : ''}" placeholder="Deixe vazio para usar o valor normal">
+  <p class="priv" style="text-align:left;margin:6px 0 0">Use quando o valor do mês for diferente: com comissão, desconto de falta, férias…</p>` : ''}
+  ${r.id ? `<label>Situação</label><select id="f_at"><option value="1" ${r.ativa === '1' ? 'selected' : ''}>Ativa</option><option value="" ${r.ativa !== '1' ? 'selected' : ''}>Pausada</option></select>` : ''}
+  <p class="priv" style="text-align:left;margin:10px 0 0">🔒 Só você vê este valor.</p>`;
+}
+function dadosRenda(f) { const dia = Math.round(Number(f('f_dia'))); if (!(dia >= 1 && dia <= 31)) throw new Error('Dia do pagamento entre 1 e 31.'); const el = document.getElementById('f_at'); return { descricao: f('f_ds') || 'Salário', valor: valorOk(f('f_v')), dia: String(dia), ativa: el ? el.value : '1' }; }
+function novaRenda() { modal('Salário / entrada', formRenda(), async f => salvar('rendas', dadosRenda(f))); }
+function editarRenda(id, ym) {
+  const r = S.d.rendas.find(x => x.id === id);
+  modal('Salário / entrada', formRenda(r, ym), async f => {
+    await salvar('rendas', Object.assign({ id: id }, dadosRenda(f)));
+    const vm = f('f_vm'), rc = S.d.recebRendas.find(x => x.rendaId === id && x.mes === ym);
+    const valorMes = vm ? valorOk(vm) : '';
+    if (rc) { if (rc.valor !== valorMes) await salvar('recebRendas', { id: rc.id, valor: valorMes }); }
+    else if (valorMes) await salvar('recebRendas', { rendaId: id, mes: ym, valor: valorMes, recebidoEm: '' });
+  }, () => excluir('rendas', id));
+}
+function alternarRecebido(id, ym) {
+  const rc = S.d.recebRendas.find(x => x.rendaId === id && x.mes === ym);
+  if (rc) salvar('recebRendas', { id: rc.id, recebidoEm: rc.recebidoEm ? '' : hojeLocal() }).catch(() => {});
+  else salvar('recebRendas', { rendaId: id, mes: ym, valor: '', recebidoEm: hojeLocal() }).catch(() => {});
+}
 function alternarPago(tipo, id, ym) {
   if (tipo === 'conta') { const c = S.d.contas.find(x => x.id === id), p = c.pago !== '1'; salvar('contas', { id: id, pago: p ? '1' : '', pagoEm: p ? hojeLocal() : '' }).catch(() => {}); return; }
   const pg = S.d.pagFixas.find(p => p.contaId === id && p.mes === ym);
